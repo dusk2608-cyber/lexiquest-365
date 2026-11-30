@@ -91,6 +91,13 @@
     .boss-glow {
       box-shadow: 0 0 35px -5px rgba(244, 63, 94, 0.5);
     }
+    .tutorial-highlight {
+      position: relative;
+      z-index: 60 !important;
+      box-shadow: 0 0 0 4px #10b981, 0 0 35px 8px rgba(16, 185, 129, 0.65) !important;
+      border-radius: 1rem;
+      transition: all 0.3s ease;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -119,7 +126,7 @@
       <!-- Current Learner Profile + Live Stats Bar -->
       <div class="flex items-center flex-wrap gap-2 sm:gap-2.5">
         <!-- Learner Profile Switcher -->
-        <button onclick="app.openLearnerModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 transition-all" title="Đổi học viên hoặc xem hồ sơ của bạn">
+        <button id="hud-learner-btn" onclick="app.openLearnerModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 transition-all" title="Đổi học viên hoặc xem hồ sơ của bạn">
           <span class="text-base" id="hud-learner-avatar">🧑‍🎓</span>
           <div class="text-left">
             <div class="text-[10px] uppercase tracking-wider text-indigo-300 leading-none">Học viên đang học</div>
@@ -164,10 +171,10 @@
           </div>
         </div>
 
-        <!-- Guide Button -->
-        <button onclick="app.openGuideModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-all text-xs font-bold" title="Xem hướng dẫn cách học dễ hiểu">
-          <i data-lucide="help-circle" class="w-4 h-4 text-amber-400"></i>
-          <span class="hidden sm:inline">Hướng dẫn</span>
+        <!-- Interactive Tutorial Button -->
+        <button id="hud-tutorial-btn" onclick="app.startTutorial(0)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 transition-all text-xs font-extrabold shadow-lg shadow-emerald-500/25 animate-pulse" title="Bật hướng dẫn cầm tay chỉ việc từng bước một">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Hướng Dẫn Từng Bước (Tutorial)</span>
         </button>
 
         <!-- ADMIN DASHBOARD BUTTON -->
@@ -480,6 +487,43 @@
   <div id="modal-student-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-indigo-500/50 rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative">
       <div id="student-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE STEP-BY-STEP TUTORIAL COACH BAR -->
+  <div id="tutorial-coach-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden w-[95%] max-w-3xl">
+    <div class="bg-slate-900/95 backdrop-blur-xl border-2 border-emerald-500 rounded-3xl p-5 shadow-2xl shadow-emerald-500/20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div id="tutorial-step-badge" class="w-11 h-11 rounded-2xl bg-emerald-500 text-slate-950 font-display font-extrabold text-base flex items-center justify-center flex-shrink-0 shadow-lg">
+            1/8
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">
+                HƯỚNG DẪN CẦM TAY CHỈ VIỆC (TUTORIAL)
+              </span>
+              <span id="tutorial-where-tag" class="text-[11px] text-amber-300 font-bold"></span>
+            </div>
+            <h4 id="tutorial-step-title" class="font-display font-extrabold text-base sm:text-lg text-white mt-1"></h4>
+            <p id="tutorial-step-desc" class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800">
+        <button onclick="app.stopTutorial()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 text-xs font-semibold">
+          ✕ Tắt hướng dẫn
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="tutorial-prev-btn" onclick="app.prevTutorialStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+            ← Bước trước
+          </button>
+          <button id="tutorial-next-btn" onclick="app.nextTutorialStep()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/25">
+            Bước tiếp theo →
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1759,15 +1803,15 @@
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
-                  <button onclick="app.navigate('learn', { week: ${this.activeWeek}, day: ${this.activeDay}, resetIdx: true })"
+                  <button id="btn-hero-start-learn" onclick="app.navigate('learn', { week: ${this.activeWeek}, day: ${this.activeDay}, resetIdx: true })"
                     class="px-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-xl shadow-emerald-500/25 flex items-center gap-2 transition-transform active:scale-95">
                     <i data-lucide="play-circle" class="w-6 h-6"></i>
                     <span>Bắt Đầu Học 10 Từ Hôm Nay</span>
                   </button>
-                  <button onclick="app.handleAdminNavClick()"
-                    class="px-5 py-4 rounded-2xl bg-slate-800/90 hover:bg-rose-600/30 border border-rose-500/50 text-rose-200 font-display font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
-                    <i data-lucide="users" class="w-5 h-5 text-rose-400"></i>
-                    <span>Xem Các Học Viên (Admin)</span>
+                  <button onclick="app.startTutorial(0)"
+                    class="px-5 py-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-200 font-display font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
+                    <i data-lucide="compass" class="w-5 h-5 text-amber-400"></i>
+                    <span>Chỉ Tôi Cách Dùng Từng Bước (Tutorial)</span>
                   </button>
                 </div>
               </div>
@@ -1962,7 +2006,7 @@
                 </div>
 
                 <!-- 3D Flip Card Wrapper -->
-                <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none" onclick="app.flipFlashcard()">
+                <div id="tutorial-flashcard-box" class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none" onclick="app.flipFlashcard()">
                   <div id="flashcard-3d-inner" class="w-full h-full relative transform-style-3d ${this.isCardFlipped ? 'rotate-y-180' : ''}">
                     
                     <!-- FRONT FACE -->
@@ -2042,7 +2086,7 @@
                   <button onclick="app.prevFlashcard()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i> Từ trước
                   </button>
-                  <button onclick="app.markCurrentWordLearned()" class="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
+                  <button id="tutorial-mark-learned-btn" onclick="app.markCurrentWordLearned()" class="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
                     stat.learned
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                       : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25'
@@ -2057,7 +2101,7 @@
               </div>
 
               <!-- MINI-GAME KHỞI ĐỘNG NHANH (3 CÂU HỎI) -->
-              <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6">
+              <div id="tutorial-minigame-panel" class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6">
                 <div class="flex items-center justify-between mb-3">
                   <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300">
@@ -3134,6 +3178,139 @@
         this.navigate(this.currentView);
         this.fireConfetti();
         this.showToast('🔓 Đã mở khóa tự do toàn bộ 365 Ngày (52 Tuần)!', 'emerald');
+      }
+
+      // =========================================================================
+      // INTERACTIVE STEP-BY-STEP TUTORIAL TOUR (CẦM TAY CHỈ VIỆC TỪNG BƯỚC 1)
+      // =========================================================================
+      getTutorialSteps() {
+        return [
+          {
+            view: 'roadmap',
+            targetId: 'hud-learner-btn',
+            where: '📍 Vị trí: Góc trên bên trái thanh trạng thái',
+            title: 'Bước 1 (Làm đầu tiên): Chọn hoặc Tạo tên người học',
+            desc: 'Đầu tiên, bạn bấm vào ô "Học viên đang học" đang phát sáng màu xanh này để chọn tên mình (hoặc tạo tên mới). Nhờ đó web sẽ lưu riêng điểm số và ngày học của bạn.'
+          },
+          {
+            view: 'roadmap',
+            targetId: 'btn-hero-start-learn',
+            where: '📍 Vị trí: Nút màu xanh lá lớn ngay giữa Trang Chủ',
+            title: 'Bước 2: Bấm "Bắt Đầu Học 10 Từ Hôm Nay"',
+            desc: 'Mỗi ngày vào web, bạn không cần tìm đâu xa—chỉ cần bấm ngay nút màu xanh lá "Bắt Đầu Học 10 Từ Hôm Nay" đang phát sáng này để mở bài học của ngày hôm đó. Bấm "Bước tiếp theo →" để xem màn hình học nhé!'
+          },
+          {
+            view: 'learn',
+            targetId: 'tutorial-flashcard-box',
+            where: '📍 Vị trí: Thẻ từ vựng lớn ở mục số 2 (Học 10 Từ Hôm Nay)',
+            title: 'Bước 3: Xem từ, Nghĩa tiếng Việt & Bấm lật thẻ',
+            desc: 'Tại đây, mặt trước thẻ đã hiện sẵn Từ tiếng Anh, Phiên âm và Nghĩa tiếng Việt. Bạn bấm nút "🔊 Nghe phát âm" ở góc thẻ để đọc theo, rồi chạm vào giữa thẻ để lật xem Câu ví dụ ghép từ và Mẹo nhớ nhanh!'
+          },
+          {
+            view: 'learn',
+            targetId: 'tutorial-mark-learned-btn',
+            where: '📍 Vị trí: Thanh điều khiển ngay dưới Thẻ từ vựng',
+            title: 'Bước 4: Đánh dấu "Tôi đã thuộc từ này" & Qua từ tiếp',
+            desc: 'Sau khi đọc xong 1 từ, bạn bấm nút màu xanh lá "Tôi đã thuộc từ này (+10 XP)" đang phát sáng để nhận điểm thưởng và tự động chuyển sang từ tiếp theo cho đến hết 10 từ.'
+          },
+          {
+            view: 'learn',
+            targetId: 'tutorial-minigame-panel',
+            where: '📍 Vị trí: Khung bên phải Thẻ từ vựng',
+            title: 'Bước 5: Làm 3 câu Bài Tập Nhỏ Cuối Ngày',
+            desc: 'Học xong 10 thẻ từ bên trái, bạn nhìn sang khung "Bài Tập Nhỏ Cuối Ngày" đang phát sáng bên phải này và chọn đáp án cho 3 câu hỏi trắc nghiệm dễ để hoàn thành bài học hôm nay (+50 XP).'
+          },
+          {
+            view: 'daily-quest',
+            targetId: 'nav-daily-quest',
+            where: '📍 Vị trí: Mục số 3 trên thanh Menu (Kiểm Tra Bài Cũ)',
+            title: 'Bước 6: Qua ngày hôm sau — Làm "Kiểm Tra Bài Cũ" (Mục số 3)',
+            desc: 'Trước khi học từ mới của ngày tiếp theo, bạn vào mục "3. Kiểm Tra Bài Cũ" để làm 10 câu trắc nghiệm ôn lại bài hôm trước. Đạt từ 8/10 câu đúng (80%) là mở khóa ngày mới! (Từ Tuần 2 sẽ có thêm câu ⚡ Bẫy Ký Ức ôn lại tuần cũ).'
+          },
+          {
+            view: 'boss',
+            targetId: 'nav-boss',
+            where: '📍 Vị trí: Mục số 4 trên thanh Menu (Đấu Boss Cuối Tuần 🐉)',
+            title: 'Bước 7: Học đủ 7 ngày — Vào "Đấu Boss Cuối Tuần" (Mục số 4)',
+            desc: 'Cuối mỗi tuần (sau khi học xong 7 ngày = 70 từ), bạn vào mục "4. Đấu Boss Cuối Tuần". Trả lời đúng 15 câu hỏi để rút sạch máu Boss và mở khóa sang Tuần tiếp theo!'
+          },
+          {
+            view: 'vault',
+            targetId: 'nav-vault',
+            where: '📍 Vị trí: Mục số 5 & Mục số 6 trên thanh Menu',
+            title: 'Bước 8: Ôn riêng "Từ Hay Sai" (Mục 5) & Xem tiến độ (Mục 6)',
+            desc: 'Bất cứ lúc nào muốn tra từ hoặc ôn lại những từ từng trả lời sai, bạn vào mục "5. Tra Cứu 3.650 Từ" và bấm nút "Luyện tập riêng các từ hay sai". Còn người quản lý thì vào mục "6. Quản Lý Học Viên (Admin)" để theo dõi tiến độ của tất cả mọi người!'
+          }
+        ];
+      }
+
+      clearTutorialHighlights() {
+        document.querySelectorAll('.tutorial-highlight').forEach(el => {
+          el.classList.remove('tutorial-highlight');
+        });
+      }
+
+      startTutorial(stepIdx = 0) {
+        this.closeGuideModal();
+        this.tutorialStepIdx = stepIdx;
+        this.renderTutorialStep();
+      }
+
+      renderTutorialStep() {
+        const steps = this.getTutorialSteps();
+        if (this.tutorialStepIdx < 0) this.tutorialStepIdx = 0;
+        if (this.tutorialStepIdx >= steps.length) {
+          this.stopTutorial();
+          this.fireConfetti();
+          this.showToast('🎉 Bạn đã nắm rõ toàn bộ cách sử dụng web! Chúc bạn học vui!', 'emerald');
+          return;
+        }
+
+        const step = steps[this.tutorialStepIdx];
+        if (this.currentView !== step.view) {
+          this.navigate(step.view);
+        }
+
+        this.clearTutorialHighlights();
+
+        const bar = document.getElementById('tutorial-coach-bar');
+        bar.classList.remove('hidden');
+
+        document.getElementById('tutorial-step-badge').textContent = `${this.tutorialStepIdx + 1}/${steps.length}`;
+        document.getElementById('tutorial-where-tag').textContent = step.where;
+        document.getElementById('tutorial-step-title').textContent = step.title;
+        document.getElementById('tutorial-step-desc').textContent = step.desc;
+
+        const prevBtn = document.getElementById('tutorial-prev-btn');
+        prevBtn.disabled = this.tutorialStepIdx === 0;
+        prevBtn.style.opacity = this.tutorialStepIdx === 0 ? '0.4' : '1';
+
+        const nextBtn = document.getElementById('tutorial-next-btn');
+        nextBtn.textContent = (this.tutorialStepIdx === steps.length - 1) ? 'Hoàn tất hướng dẫn ✓' : 'Bước tiếp theo →';
+
+        setTimeout(() => {
+          const targetEl = document.getElementById(step.targetId);
+          if (targetEl) {
+            targetEl.classList.add('tutorial-highlight');
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 120);
+      }
+
+      nextTutorialStep() {
+        this.tutorialStepIdx = (this.tutorialStepIdx || 0) + 1;
+        this.renderTutorialStep();
+      }
+
+      prevTutorialStep() {
+        this.tutorialStepIdx = Math.max(0, (this.tutorialStepIdx || 0) - 1);
+        this.renderTutorialStep();
+      }
+
+      stopTutorial() {
+        this.clearTutorialHighlights();
+        const bar = document.getElementById('tutorial-coach-bar');
+        if (bar) bar.classList.add('hidden');
       }
     }
 
