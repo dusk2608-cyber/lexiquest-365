@@ -1967,7 +1967,7 @@
               <div class="lg:col-span-7">
                 <div class="flex items-center justify-between text-xs text-slate-300 mb-2 px-1">
                   <span>Từ thứ <strong class="text-white text-sm">${this.flashcardIdx + 1} / ${words.length}</strong> của Ngày ${globalDayNum}</span>
-                  <span class="${stat.learned ? 'text-emerald-400 font-bold' : 'text-slate-400'}">${stat.learned ? '✓ Bạn đã thuộc từ này' : 'Bấm vào thẻ bên dưới để xem nghĩa tiếng Việt'}</span>
+                  <span class="${stat.learned ? 'text-emerald-400 font-bold' : 'text-slate-400'}">${stat.learned ? '✓ Bạn đã thuộc từ này' : 'Bấm vào thẻ để xem Mẹo nhớ & Câu ví dụ'}</span>
                 </div>
 
                 <!-- 3D Flip Card Wrapper -->
@@ -1988,9 +1988,14 @@
 
                       <div class="text-center my-auto">
                         <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight">${currentWord.word}</h2>
-                        <p class="text-base sm:text-lg text-indigo-300 font-mono mt-2">${currentWord.ipa}</p>
-                        <div class="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-xs font-bold text-indigo-200">
-                          <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i> Bấm vào đây để lật xem Nghĩa Tiếng Việt & Ví dụ
+                        <p class="text-base sm:text-lg text-indigo-300 font-mono mt-1.5">${currentWord.ipa}</p>
+                        <div class="mt-3 px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 inline-block max-w-full">
+                          <span class="font-display font-extrabold text-lg sm:text-2xl text-emerald-300">${currentWord.meaning}</span>
+                        </div>
+                        <div class="mt-4">
+                          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-bold text-indigo-200 transition-all">
+                            <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i> Bấm để xem Mẹo nhớ & Câu ví dụ ghép từ
+                          </div>
                         </div>
                       </div>
 
