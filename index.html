@@ -1023,7 +1023,7 @@
         return usVoice || enVoices[0];
       }
 
-      speak(text, e) {
+      speak(text, e, rate = 0.85) {
         if (e) e.stopPropagation();
         if (!('speechSynthesis' in window)) {
           this.showToast('Trình duyệt không hỗ trợ đọc giọng nói', 'rose');
@@ -1041,7 +1041,7 @@
           } else {
             utter.lang = 'en-US';
           }
-          utter.rate = 0.9;
+          utter.rate = rate;
           utter.pitch = 1.0;
           synth.speak(utter);
         };
@@ -2101,8 +2101,8 @@
                           <button onclick="app.speak('${currentWord.word.replace(/'/g, "\\'")}', event)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-indigo-300 flex items-center gap-1">
                             <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Đọc từ
                           </button>
-                          <button onclick="app.speak('${currentWord.example.replace(/'/g, "\\'")}', event)" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs text-white flex items-center gap-1">
-                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Đọc câu ví dụ
+                          <button onclick="app.speak('${currentWord.example.replace(/'/g, "\\'")}', event, 0.68)" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs text-white flex items-center gap-1" title="Đọc chậm và rõ từng từ trong câu ví dụ">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Đọc câu ví dụ (chậm)
                           </button>
                         </div>
                       </div>
